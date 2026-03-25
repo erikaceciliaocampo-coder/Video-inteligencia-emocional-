@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inteligencia Emocional — Curso Interactivo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #161921;
+    --card: #1e2230;
+    --border: #2a3045;
+    --accent: #e8a44a;
+    --accent2: #7c6af7;
+    --green: #4ecb8d;
+    --red: #f06464;
+    --text: #eef0f8;
+    --muted: #7a839e;
+    --radius: 14px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  header {
+    width: 100%;
+    padding: 22px 40px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 14px var(--accent); flex-shrink: 0;
+  }
+  header h1 { font-family: 'Playfair Display', serif; font-size: 1.2rem; }
+  .header-badge {
+    margin-left: auto; font-size: .78rem; color: var(--muted);
+    background: var(--card); padding: 5px 14px;
+    border-radius: 20px; border: 1px solid var(--border);
+  }
+
+  .main-wrapper { width: 100%; max-width: 920px; padding: 28px 20px 60px; }
+
+  /* PROGRESS TRACK */
+  .progress-track { display: flex; align-items: flex-start; margin-bottom: 24px; }
+  .progress-step {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    gap: 6px; position: relative;
+  }
+  .progress-step:not(:last-child)::after {
+    content: ''; position: absolute; top: 13px; left: 50%;
+    width: 100%; height: 2px; background: var(--border); z-index: 0; transition: background .5s;
+  }
+  .progress-step.done:not(:last-child)::after { background: var(--accent); }
+  .step-circle {
+    width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--border);
+    background: var(--surface); display: flex; align-items: center; justify-content: center;
+    font-size: .68rem; font-weight: 700; position: relative; z-index: 1; transition: all .35s;
+  }
+  .progress-step.done   .step-circle { background: var(--accent); border-color: var(--accent); color: #000; }
+  .progress-step.active .step-circle { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 14px rgba(232,164,74,.4); }
+  .step-label { font-size: .65rem; color: var(--muted); text-align: center; max-width: 72px; line-height: 1.3; }
+  .progress-step.active .step-label,
+  .progress-step.done   .step-label { color: var(--text); }
+
+  /* VIDEO */
+  .video-wrap {
+    background: #000; border-radius: var(--radius); overflow: hidden;
+    border: 1px solid var(--border); position: relative;
+  }
+  video { width: 100%; display: block; max-height: 450px; object-fit: contain; background: #000; }
+
+  /* CONTROLS */
+  .controls { background: var(--surface); border-top: 1px solid var(--border); padding: 12px 18px 14px; }
+  .timeline-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .time-label { font-size: .72rem; color: var(--muted); min-width: 36px; font-variant-numeric: tabular-nums; }
+
+  .seekbar-wrap { flex: 1; position: relative; height: 20px; display: flex; align-items: center; cursor: pointer; }
+  .seekbar-bg { position: absolute; width: 100%; height: 4px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .seekbar-fill { height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); border-radius: 4px; width: 0%; pointer-events: none; }
+  .seekbar-markers { position: absolute; width: 100%; height: 100%; top: 0; left: 0; pointer-events: none; }
+  .marker { position: absolute; top: 50%; transform: translate(-50%,-50%); width: 8px; height: 8px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); z-index: 2; }
+  .seekbar-thumb { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px rgba(0,0,0,.6); left: 0%; transform: translateX(-50%); z-index: 3; pointer-events: none; }
+  .seekbar-input { position: absolute; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; z-index: 5; }
+
+  .btn-row { display: flex; align-items: center; gap: 8px; }
+  .ctrl-btn {
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: .8rem; transition: all .2s; flex-shrink: 0;
+  }
+  .ctrl-btn:hover { background: var(--accent); color: #000; border-color: var(--accent); }
+
+  .play-btn {
+    width: 44px; height: 44px; background: var(--accent); border: none;
+    color: #000; border-radius: 50%; font-size: 1.05rem; flex-shrink: 0;
+  }
+  .play-btn:hover { transform: scale(1.08); box-shadow: 0 0 18px rgba(232,164,74,.5); }
+
+  .chapter-label {
+    font-size: .78rem; color: var(--accent); font-weight: 600; flex: 1;
+    text-align: center; padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .volume-row { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .vol-slider { -webkit-appearance: none; width: 68px; height: 4px; background: var(--border); border-radius: 4px; outline: none; cursor: pointer; }
+  .vol-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); cursor: pointer; }
+
+  .speed-btn {
+    background: var(--card); border: 1px solid var(--border); color: var(--accent);
+    padding: 4px 10px; border-radius: 6px; font-size: .72rem; font-weight: 700;
+    cursor: pointer; transition: all .2s; flex-shrink: 0;
+  }
+  .speed-btn:hover { background: var(--accent); color: #000; }
+
+  /* QUIZ OVERLAY — shown AFTER the chapter ends */
+  .quiz-overlay {
+    display: none; position: absolute; inset: 0;
+    background: rgba(10,12,18,.97); backdrop-filter: blur(4px);
+    border-radius: var(--radius) var(--radius) 0 0;
+    z-index: 10; flex-direction: column; align-items: center;
+    justify-content: center; padding: 30px 36px;
+  }
+  .quiz-overlay.active { display: flex; animation: fadeUp .4s ease both; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+
+  .quiz-topic-tag {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(124,106,247,.18); border: 1px solid rgba(124,106,247,.4);
+    border-radius: 20px; padding: 5px 16px; margin-bottom: 12px;
+  }
+  .quiz-topic-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent2); }
+  .quiz-topic-tag span { font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #b3adf7; }
+
+  .quiz-heading { font-size: .78rem; color: var(--muted); margin-bottom: 10px; text-align: center; }
+
+  .quiz-question {
+    font-family: 'Playfair Display', serif; font-size: 1.2rem;
+    text-align: center; line-height: 1.55; margin-bottom: 22px; max-width: 600px;
+  }
+
+  .quiz-options { display: flex; flex-direction: column; gap: 9px; width: 100%; max-width: 560px; }
+
+  .quiz-opt {
+    background: var(--card); border: 2px solid var(--border); border-radius: 10px;
+    padding: 11px 16px; cursor: pointer; font-size: .88rem;
+    display: flex; align-items: center; gap: 12px; transition: border-color .2s, background .2s; line-height: 1.4;
+  }
+  .quiz-opt:hover:not(.disabled) { border-color: var(--accent2); background: rgba(124,106,247,.1); }
+  .quiz-opt.correct { border-color: var(--green); background: rgba(78,203,141,.12); pointer-events: none; }
+  .quiz-opt.wrong   { border-color: var(--red);   background: rgba(240,100,100,.1);  pointer-events: none; }
+  .quiz-opt.reveal  { border-color: var(--green); background: rgba(78,203,141,.06);  pointer-events: none; }
+  .quiz-opt.disabled { pointer-events: none; }
+
+  .opt-letter {
+    width: 26px; height: 26px; border-radius: 50%; background: var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .72rem; font-weight: 700; flex-shrink: 0; transition: background .2s;
+  }
+  .quiz-opt.correct .opt-letter { background: var(--green); color: #000; }
+  .quiz-opt.wrong   .opt-letter { background: var(--red);   color: #fff; }
+  .quiz-opt.reveal  .opt-letter { background: var(--green); color: #000; }
+
+  .quiz-feedback { margin-top: 14px; font-size: .86rem; font-weight: 500; text-align: center; min-height: 22px; line-height: 1.4; }
+  .quiz-feedback.ok  { color: var(--green); }
+  .quiz-feedback.bad { color: var(--red);   }
+
+  .quiz-actions { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 18px; }
+
+  .quiz-continue-btn {
+    display: none; background: var(--accent); color: #000; border: none;
+    border-radius: 9px; padding: 12px 32px; font-size: .9rem; font-weight: 700;
+    cursor: pointer; letter-spacing: .03em; transition: all .2s;
+  }
+  .quiz-continue-btn:hover { transform: scale(1.04); box-shadow: 0 0 20px rgba(232,164,74,.5); }
+
+  .quiz-retry-btn {
+    display: none; background: transparent; color: var(--muted);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 22px; font-size: .82rem; cursor: pointer; transition: all .2s;
+  }
+  .quiz-retry-btn:hover { color: var(--text); border-color: var(--muted); }
+
+  /* CHAPTERS PANEL */
+  .chapters-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-top: 18px; overflow: hidden; }
+  .chapters-header { padding: 13px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+  .chapters-header h3 { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
+
+  .chapter-item { display: flex; align-items: center; gap: 14px; padding: 11px 20px; border-bottom: 1px solid var(--border); transition: background .2s; }
+  .chapter-item:last-child { border-bottom: none; }
+  .chapter-item.clickable { cursor: pointer; }
+  .chapter-item.clickable:hover { background: var(--card); }
+  .chapter-item.active { background: rgba(232,164,74,.07); }
+  .ch-num {
+    width: 26px; height: 26px; border-radius: 50%; background: var(--card);
+    border: 2px solid var(--border); display: flex; align-items: center; justify-content: center;
+    font-size: .68rem; font-weight: 700; flex-shrink: 0; transition: all .25s;
+  }
+  .chapter-item.done   .ch-num { background: var(--accent); border-color: var(--accent); color: #000; }
+  .chapter-item.active .ch-num { border-color: var(--accent); color: var(--accent); }
+  .ch-info { flex: 1; }
+  .ch-title { font-size: .86rem; font-weight: 500; }
+  .ch-sub   { font-size: .7rem; color: var(--muted); margin-top: 2px; }
+  .ch-status { font-size: .85rem; }
+
+  /* COMPLETION */
+  .completion-banner {
+    display: none; background: linear-gradient(135deg, rgba(78,203,141,.15), rgba(232,164,74,.1));
+    border: 1px solid var(--green); border-radius: var(--radius);
+    padding: 22px 28px; margin-top: 18px; text-align: center;
+  }
+  .completion-banner.visible { display: block; animation: fadeUp .5s ease; }
+  .completion-banner h2 { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--green); margin-bottom: 6px; }
+  .completion-banner p  { font-size: .88rem; color: var(--muted); }
+
+  /* INFO */
+  .info-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 22px; margin-top: 18px; display: flex; align-items: flex-start; gap: 14px; }
+  .info-icon { font-size: 1.4rem; margin-top: 2px; }
+  .info-card p { font-size: .8rem; color: var(--muted); line-height: 1.6; }
+  .info-card strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-dot"></div>
+  <h1>Inteligencia Emocional</h1>
+  <div class="header-badge" id="headerBadge">Tema 1 de 5</div>
+</header>
+
+<div class="main-wrapper">
+
+  <div class="progress-track" id="progressTrack"></div>
+
+  <div class="video-wrap" id="videoWrap">
+    <video id="vid" preload="auto">
+      <source src="Inteligencia_Emocional.mp4" type="video/mp4">
+      Tu navegador no soporta video HTML5.
+    </video>
+
+    <!-- QUIZ OVERLAY: appears AFTER chapter finishes -->
+    <div class="quiz-overlay" id="quizOverlay">
+      <div class="quiz-topic-tag">
+        <div class="dot"></div>
+        <span id="quizBadge">Actividad · Tema 1</span>
+      </div>
+      <p class="quiz-heading">Acabas de ver este tema — responde para continuar</p>
+      <div class="quiz-question" id="quizQuestion"></div>
+      <div class="quiz-options"  id="quizOptions"></div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+      <div class="quiz-actions">
+        <button class="quiz-continue-btn" id="quizContinueBtn" onclick="continueVideo()"></button>
+        <button class="quiz-retry-btn"    id="quizRetryBtn"    onclick="retryQuiz()">↺ Intentar de nuevo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <div class="timeline-row">
+      <span class="time-label" id="timeCurrent">0:00</span>
+      <div class="seekbar-wrap">
+        <div class="seekbar-bg"><div class="seekbar-fill" id="seekFill"></div></div>
+        <div class="seekbar-markers" id="seekMarkers"></div>
+        <div class="seekbar-thumb"   id="seekThumb"></div>
+        <input type="range" class="seekbar-input" id="seekInput" min="0" value="0" step="0.1">
+      </div>
+      <span class="time-label" id="timeTotal" style="text-align:right">0:00</span>
+    </div>
+    <div class="btn-row">
+      <button class="ctrl-btn" onclick="skip(-10)" title="Retroceder 10 s">↩ 10s</button>
+      <button class="ctrl-btn play-btn" id="playBtn" onclick="togglePlay()">▶</button>
+      <button class="ctrl-btn" onclick="skip(10)"  title="Avanzar 10 s">10s ↪</button>
+      <span class="chapter-label" id="chapterLabel">Cargando…</span>
+      <div class="volume-row">
+        <span style="font-size:.9rem">🔊</span>
+        <input type="range" class="vol-slider" id="volSlider" min="0" max="1" step="0.05" value="1">
+      </div>
+      <button class="speed-btn" id="speedBtn" onclick="cycleSpeed()">1×</button>
+    </div>
+  </div>
+
+  <!-- CHAPTERS -->
+  <div class="chapters-panel">
+    <div class="chapters-header">
+      <h3>Temas del curso</h3>
+      <span style="font-size:.75rem;color:var(--muted)" id="completedCount">0 / 5 completados</span>
+    </div>
+    <div id="chapterList"></div>
+  </div>
+
+  <div class="completion-banner" id="completionBanner">
+    <h2>🎉 ¡Curso completado!</h2>
+    <p>Has respondido correctamente las 5 actividades. ¡Felicidades por completar el curso de Inteligencia Emocional!</p>
+  </div>
+
+  <div class="info-card">
+    <div class="info-icon">💡</div>
+    <p>
+      <strong>¿Cómo funciona?</strong> El video avanza normalmente. Al terminar cada tema,
+      se pausa automáticamente y aparece una pregunta sobre lo que acabas de ver.
+      Responde correctamente para desbloquear el siguiente tema.
+      Puedes retroceder 10 s o regresar a temas ya completados en cualquier momento.
+    </p>
+  </div>
+
+</div>
+
+<script>
+// ─────────────────────────────────
+//  CHAPTER DATA
+// ─────────────────────────────────
+const CHAPTERS = [
+  {
+    title: "¿Qué es la Inteligencia Emocional?",
+    startPct: 0.00, endPct: 0.20,
+    quiz: {
+      question: "¿Cuál es la definición más precisa de Inteligencia Emocional?",
+      options: [
+        "La capacidad de memorizar y recordar conceptos con gran facilidad",
+        "La habilidad de reconocer, comprender y gestionar las emociones propias y ajenas",
+        "El nivel de cociente intelectual (IQ) que posee una persona",
+        "La destreza para evitar sentir emociones negativas en todo momento"
+      ],
+      correct: 1,
+      ok:  "✅ ¡Correcto! La IE es la capacidad de reconocer, comprender y gestionar emociones, tanto propias como ajenas.",
+      bad: "❌ Incorrecto. La IE se define como la habilidad de reconocer, comprender y gestionar las emociones."
+    }
+  },
+  {
+    title: "Autoconciencia Emocional",
+    startPct: 0.20, endPct: 0.40,
+    quiz: {
+      question: "La autoconciencia emocional nos permite principalmente:",
+      options: [
+        "Ignorar nuestras emociones para tomar decisiones más racionales",
+        "Identificar y comprender nuestras propias emociones en el momento en que ocurren",
+        "Controlar las emociones de las personas que nos rodean",
+        "Aumentar nuestra productividad sin importar cómo nos sentimos"
+      ],
+      correct: 1,
+      ok:  "✅ ¡Excelente! La autoconciencia es el primer paso: reconocer lo que sentimos en el momento presente.",
+      bad: "❌ Incorrecto. La autoconciencia nos ayuda a identificar y comprender nuestras propias emociones."
+    }
+  },
+  {
+    title: "Regulación Emocional",
+    startPct: 0.40, endPct: 0.60,
+    quiz: {
+      question: "¿En qué consiste la regulación emocional?",
+      options: [
+        "En suprimir completamente cualquier emoción negativa que sintamos",
+        "En gestionar y modular nuestras respuestas emocionales de forma adaptativa",
+        "En expresar todas nuestras emociones sin ningún filtro ni consideración",
+        "En depender de otras personas para calmarnos cuando estamos alterados"
+      ],
+      correct: 1,
+      ok:  "✅ ¡Muy bien! Regular las emociones es gestionarlas adaptativamente, no suprimirlas.",
+      bad: "❌ Incorrecto. Regular no es suprimir; consiste en gestionar y modular las respuestas emocionales."
+    }
+  },
+  {
+    title: "Empatía",
+    startPct: 0.60, endPct: 0.80,
+    quiz: {
+      question: "La empatía dentro de la Inteligencia Emocional se refiere a:",
+      options: [
+        "Sentir exactamente lo mismo que siente la otra persona en todo momento",
+        "Reconocer y comprender las emociones de los demás poniéndonos en su lugar",
+        "Aconsejar a las personas sobre cómo deben manejar sus problemas",
+        "Evitar involucrarse emocionalmente para mantener la objetividad"
+      ],
+      correct: 1,
+      ok:  "✅ ¡Correcto! La empatía es comprender las emociones ajenas poniéndonos en el lugar del otro.",
+      bad: "❌ Incorrecto. La empatía es reconocer y comprender las emociones de los demás."
+    }
+  },
+  {
+    title: "Habilidades Sociales y Liderazgo",
+    startPct: 0.80, endPct: 1.00,
+    quiz: {
+      question: "¿Cómo contribuye la Inteligencia Emocional al liderazgo efectivo?",
+      options: [
+        "Permite imponer autoridad mediante el control de las emociones del equipo",
+        "Facilita la comunicación, la motivación y la resolución de conflictos de manera empática",
+        "Hace que el líder tome decisiones basadas solo en datos, ignorando las emociones",
+        "Reduce la necesidad de relacionarse con el equipo para ser más productivos"
+      ],
+      correct: 1,
+      ok:  "✅ ¡Perfecto! Un líder emocionalmente inteligente comunica, motiva y resuelve conflictos con empatía.",
+      bad: "❌ Incorrecto. La IE en el liderazgo facilita la comunicación empática y la resolución de conflictos."
+    }
+  }
+];
+
+// ─────────────────────────────────
+//  STATE
+// ─────────────────────────────────
+const vid     = document.getElementById('vid');
+let duration  = 0;
+let currentCh = 0;
+let quizActive = false;
+let quizIdx    = -1;
+
+const passed    = Array(CHAPTERS.length).fill(false);
+const unlocked  = Array(CHAPTERS.length).fill(false);
+const triggered = Array(CHAPTERS.length).fill(false); // prevent double-trigger
+unlocked[0] = true;
+
+const speeds = [0.75, 1, 1.25, 1.5, 2];
+let speedIdx = 1;
+
+// ─────────────────────────────────
+//  UTILS
+// ─────────────────────────────────
+const fmt = s => {
+  const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+  return `${m}:${sec.toString().padStart(2,'0')}`;
+};
+const pctToSec = p => p * duration;
+
+// ─────────────────────────────────
+//  BUILD UI
+// ─────────────────────────────────
+function buildProgressTrack() {
+  const track = document.getElementById('progressTrack');
+  track.innerHTML = '';
+  CHAPTERS.forEach((ch, i) => {
+    const el = document.createElement('div');
+    el.className = 'progress-step' + (passed[i] ? ' done' : i === currentCh ? ' active' : '');
+    el.innerHTML = `
+      <div class="step-circle">${passed[i] ? '✓' : i + 1}</div>
+      <div class="step-label">${ch.title.split(' ').slice(0,3).join(' ')}</div>`;
+    track.appendChild(el);
+  });
+}
+
+function buildChapterList() {
+  const list = document.getElementById('chapterList');
+  list.innerHTML = '';
+  CHAPTERS.forEach((ch, i) => {
+    const item = document.createElement('div');
+    item.className = 'chapter-item'
+      + (passed[i]      ? ' done'      : '')
+      + (i === currentCh ? ' active'   : '')
+      + (unlocked[i]    ? ' clickable' : '');
+    item.innerHTML = `
+      <div class="ch-num">${passed[i] ? '✓' : i + 1}</div>
+      <div class="ch-info">
+        <div class="ch-title">${ch.title}</div>
+        <div class="ch-sub">${duration
+          ? fmt(pctToSec(ch.startPct)) + ' — ' + fmt(pctToSec(ch.endPct))
+          : 'Calculando…'}</div>
+      </div>
+      <div class="ch-status">${passed[i] ? '✅' : unlocked[i] ? '▶' : '🔒'}</div>`;
+    if (unlocked[i]) item.onclick = () => jumpToChapter(i);
+    list.appendChild(item);
+  });
+  const done = passed.filter(Boolean).length;
+  document.getElementById('completedCount').textContent = `${done} / 5 completados`;
+  document.getElementById('headerBadge').textContent    = `Tema ${currentCh + 1} de 5`;
+  if (done === 5) document.getElementById('completionBanner').classList.add('visible');
+}
+
+function buildMarkers() {
+  const c = document.getElementById('seekMarkers');
+  c.innerHTML = '';
+  CHAPTERS.forEach((ch, i) => {
+    if (i === 0) return;
+    const m = document.createElement('div');
+    m.className = 'marker';
+    m.style.left = (ch.startPct * 100) + '%';
+    m.title = ch.title;
+    c.appendChild(m);
+  });
+}
+
+// ─────────────────────────────────
+//  VIDEO EVENTS
+// ─────────────────────────────────
+vid.addEventListener('loadedmetadata', () => {
+  duration = vid.duration;
+  document.getElementById('seekInput').max         = duration;
+  document.getElementById('timeTotal').textContent = fmt(duration);
+  buildMarkers();
+  buildChapterList();
+  buildProgressTrack();
+});
+
+vid.addEventListener('timeupdate', () => {
+  if (!duration || quizActive) return;
+  const t   = vid.currentTime;
+  const pct = t / duration;
+
+  // Update seekbar visuals
+  document.getElementById('seekFill').style.width   = (pct * 100) + '%';
+  document.getElementById('seekThumb').style.left   = (pct * 100) + '%';
+  document.getElementById('seekInput').value         = t;
+  document.getElementById('timeCurrent').textContent = fmt(t);
+
+  // Detect chapter
+  let detected = 0;
+  for (let i = CHAPTERS.length - 1; i >= 0; i--) {
+    if (pct >= CHAPTERS[i].startPct) { detected = i; break; }
+  }
+  if (detected !== currentCh) {
+    currentCh = detected;
+    buildProgressTrack();
+    buildChapterList();
+  }
+  document.getElementById('chapterLabel').textContent = CHAPTERS[currentCh].title;
+
+  // ── QUIZ TRIGGER: fires when video reaches end of current chapter ──
+  const ch      = CHAPTERS[currentCh];
+  const endTime = pctToSec(ch.endPct);
+  // Use a 0.8 s window before the chapter boundary so we catch it reliably
+  const window  = 0.8;
+
+  if (!passed[currentCh] && !triggered[currentCh] && t >= endTime - window) {
+    triggered[currentCh] = true;
+    showQuiz(currentCh);
+  }
+});
+
+vid.addEventListener('play',  () => document.getElementById('playBtn').textContent = '⏸');
+vid.addEventListener('pause', () => document.getElementById('playBtn').textContent = '▶');
+
+// ─────────────────────────────────
+//  SEEKBAR
+// ─────────────────────────────────
+document.getElementById('seekInput').addEventListener('input', e => {
+  if (quizActive) return;
+  const t = parseFloat(e.target.value);
+  // Max forward = end of last passed chapter (or current chapter)
+  let maxT = pctToSec(CHAPTERS[currentCh].endPct);
+  for (let i = 0; i < CHAPTERS.length; i++) {
+    if (passed[i]) maxT = pctToSec(CHAPTERS[i].endPct);
+  }
+  vid.currentTime = Math.min(t, maxT);
+});
+
+document.getElementById('volSlider').addEventListener('input', e => { vid.volume = e.target.value; });
+
+// ─────────────────────────────────
+//  CONTROLS
+// ─────────────────────────────────
+function togglePlay() {
+  if (quizActive) return;
+  vid.paused ? vid.play() : vid.pause();
+}
+
+function skip(sec) {
+  if (quizActive) return;
+  if (sec > 0) {
+    // Don't skip past current chapter's end (minus buffer)
+    const limit = pctToSec(CHAPTERS[currentCh].endPct) - 0.9;
+    vid.currentTime = Math.min(vid.currentTime + sec, Math.max(limit, vid.currentTime));
+  } else {
+    vid.currentTime = Math.max(0, vid.currentTime + sec);
+  }
+}
+
+function cycleSpeed() {
+  speedIdx = (speedIdx + 1) % speeds.length;
+  vid.playbackRate = speeds[speedIdx];
+  document.getElementById('speedBtn').textContent = speeds[speedIdx] + '×';
+}
+
+function jumpToChapter(i) {
+  if (!unlocked[i]) return;
+  quizActive = false;
+  document.getElementById('quizOverlay').classList.remove('active');
+  if (!passed[i]) triggered[i] = false; // allow quiz to fire again if re-watched
+  currentCh = i;
+  vid.currentTime = pctToSec(CHAPTERS[i].startPct) + 0.1;
+  vid.play();
+  buildProgressTrack();
+  buildChapterList();
+}
+
+// ─────────────────────────────────
+//  QUIZ
+// ─────────────────────────────────
+function showQuiz(idx) {
+  vid.pause();
+  quizActive = true;
+  quizIdx    = idx;
+  const q    = CHAPTERS[idx].quiz;
+
+  document.getElementById('quizBadge').textContent    = `Actividad · Tema ${idx + 1}`;
+  document.getElementById('quizQuestion').textContent = q.question;
+  document.getElementById('quizFeedback').textContent = '';
+  document.getElementById('quizFeedback').className   = 'quiz-feedback';
+  document.getElementById('quizContinueBtn').style.display = 'none';
+  document.getElementById('quizRetryBtn').style.display    = 'none';
+
+  const opts = document.getElementById('quizOptions');
+  opts.innerHTML = '';
+  ['A','B','C','D'].forEach((letter, i) => {
+    const btn = document.createElement('div');
+    btn.className = 'quiz-opt';
+    btn.innerHTML = `<div class="opt-letter">${letter}</div><span>${q.options[i]}</span>`;
+    btn.addEventListener('click', () => selectAnswer(idx, i));
+    opts.appendChild(btn);
+  });
+
+  document.getElementById('quizOverlay').classList.add('active');
+}
+
+function selectAnswer(chIdx, chosen) {
+  const q    = CHAPTERS[chIdx].quiz;
+  const opts = document.querySelectorAll('.quiz-opt');
+  const fb   = document.getElementById('quizFeedback');
+
+  opts.forEach(o => o.classList.add('disabled'));
+
+  if (chosen === q.correct) {
+    opts[chosen].classList.add('correct');
+    fb.textContent = q.ok;
+    fb.className   = 'quiz-feedback ok';
+    passed[chIdx]  = true;
+    if (chIdx + 1 < CHAPTERS.length) unlocked[chIdx + 1] = true;
+
+    const btn = document.getElementById('quizContinueBtn');
+    btn.textContent = chIdx < CHAPTERS.length - 1
+      ? '▶ Continuar con el Tema ' + (chIdx + 2)
+      : '🎉 Finalizar curso';
+    btn.style.display = 'inline-block';
+    buildProgressTrack();
+    buildChapterList();
+  } else {
+    opts[chosen].classList.add('wrong');
+    opts[q.correct].classList.add('reveal');
+    fb.textContent = q.bad;
+    fb.className   = 'quiz-feedback bad';
+    document.getElementById('quizRetryBtn').style.display = 'inline-block';
+  }
+}
+
+function continueVideo() {
+  document.getElementById('quizOverlay').classList.remove('active');
+  quizActive = false;
+  const next = quizIdx + 1;
+  if (next < CHAPTERS.length) {
+    currentCh = next;
+    vid.currentTime = pctToSec(CHAPTERS[next].startPct) + 0.1;
+    vid.play();
+  } else {
+    vid.currentTime = duration - 0.1;
+  }
+  buildProgressTrack();
+  buildChapterList();
+}
+
+function retryQuiz() { showQuiz(quizIdx); }
+
+// ─────────────────────────────────
+//  INIT
+// ─────────────────────────────────
+buildProgressTrack();
+buildChapterList();
+if (vid.readyState >= 1 && vid.duration) {
+  duration = vid.duration;
+  document.getElementById('seekInput').max         = duration;
+  document.getElementById('timeTotal').textContent = fmt(duration);
+  buildMarkers();
+  buildChapterList();
+}
+</script>
+</body>
+</html>
